@@ -1,0 +1,129 @@
+"""
+Application configuration using Pydantic Settings.
+
+Settings are loaded from environment variables (and a local .env file when
+present). A single `Settings` class is environment-aware via the
+`ENVIRONMENT` variable (development | testing | production) so behavior
+(debug flags, docs exposure, log level) can differ per environment without
+branching application code.
+"""
+from functools import lru_cache
+from typing import List, Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Central application settings, sourced from environment variables."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+        extra="ignore",
+    )
+
+    # --- Core -----------------------------------------------------------
+    APP_NAME: str = "SentinelAI"
+    APP_VERSION: str = "0.1.0"
+    ENVIRONMENT: Literal["development", "testing", "production"] = "development"
+    DEBUG: bool = True
+    API_V1_PREFIX: str = "/api/v1"
+
+    # --- Security ---------------------------------------------------------
+    SECRET_KEY: str = Field(
+        default="CHANGE_ME_DEV_ONLY_SECRET_KEY",
+        description="Symmetric key used to sign JWT access/refresh tokens.",
+    )
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+
+    # --- CORS ---------------------------------------------------------------
+    CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+
+    # --- Database -------------------------------------------------------
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "sentinelai"
+    POSTGRES_PASSWORD: str = "sentinelai"
+    POSTGRES_DB: str = "sentinelai"
+    DATABASE_ECHO: bool = False
+
+    # --- OpenSearch (referenced now, wired up in a later sprint) --------
+    OPENSEARCH_HOST: str = "localhost"
+    OPENSEARCH_PORT: int = 9200
+
+    # --- ChromaDB (referenced now, wired up in a later sprint) ----------
+    CHROMADB_HOST: str = "localhost"
+    CHROMADB_PORT: int = 8000
+
+    # --- Ollama (referenced now, wired up in a later sprint) ------------
+    OLLAMA_HOST: str = "localhost"
+    OLLAMA_PORT: int = 11434
+    OLLAMA_MODEL: str = "llama3.2:3b"
+
+    # --- Logging ---------------------------------------------------------
+    LOG_LEVEL: str = "INFO"
+    LOG_DIR: str = "logs"
+
+    # --- Mock bootstrap credentials (Sprint 1 only — no registration flow yet) ---
+    MOCK_ADMIN_USERNAME: str = "admin"
+    MOCK_ADMIN_PASSWORD: str = "changeme"
+    MOCK_ADMIN_ROLE: str = "admin"
+
+    @field_validator("ENVIRONMENT")
+    @classmethod
+    def _normalize_environment(cls, value: str) -> str:
+        return value.lower()
+
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        return (
+            f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        )
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT == "production"
+
+    @property
+    def is_testing(self) -> bool:
+        return self.ENVIRONMENT == "testing"
+
+
+class DevelopmentSettings(Settings):
+    DEBUG: bool = True
+    DATABASE_ECHO: bool = True
+
+
+class TestingSettings(Settings):
+    ENVIRONMENT: Literal["development", "testing", "production"] = "testing"
+    DEBUG: bool = True
+    POSTGRES_DB: str = "sentinelai_test"
+
+
+class ProductionSettings(Settings):
+    DEBUG: bool = False
+    DATABASE_ECHO: bool = False
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """
+    Return a cached Settings instance, selecting the environment-specific
+    subclass based on the ENVIRONMENT variable. Cached via lru_cache so the
+    .env file is parsed only once per process.
+    """
+    import os
+
+    env = os.getenv("ENVIRONMENT", "development").lower()
+    settings_map = {
+        "development": DevelopmentSettings,
+        "testing": TestingSettings,
+        "production": ProductionSettings,
+    }
+    settings_cls = settings_map.get(env, DevelopmentSettings)
+    return settings_cls()
