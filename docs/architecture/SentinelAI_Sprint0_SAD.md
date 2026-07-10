@@ -1,4 +1,4 @@
-# SentinelAI — Software Architecture Document (Sprint 0)
+# SentinelAI — Software Architecture Document
 
 **Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform**
 
