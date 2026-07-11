@@ -16,8 +16,11 @@ from app.exceptions.custom_exceptions import (
     AuthenticationError,
     AuthorizationError,
     ConflictError,
+    FileTooLargeError,
+    LogParsingError,
     NotFoundError,
     SentinelAIError,
+    UnsupportedFileFormatError,
     ValidationError,
 )
 from app.logging.logger import get_logger
@@ -30,6 +33,9 @@ _ERROR_STATUS_MAP = {
     AuthorizationError: status.HTTP_403_FORBIDDEN,
     ValidationError: status.HTTP_422_UNPROCESSABLE_ENTITY,
     ConflictError: status.HTTP_409_CONFLICT,
+    UnsupportedFileFormatError: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    FileTooLargeError: status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+    LogParsingError: status.HTTP_422_UNPROCESSABLE_ENTITY,
 }
 
 

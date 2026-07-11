@@ -7,10 +7,11 @@ both the index-initialization script and the FastAPI dependency layer
 without circular imports.
 """
 from functools import lru_cache
-from typing import Any, Dict
+from typing import Any, Dict, List, Tuple
 
 from opensearchpy import OpenSearch
 from opensearchpy.exceptions import OpenSearchException
+from opensearchpy.helpers import bulk
 
 from app.config.settings import get_settings
 from app.logging.logger import get_logger
@@ -64,3 +65,34 @@ def check_opensearch_health() -> Dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 - health check must never raise
         logger.warning("Unexpected error during OpenSearch health check: %s", exc)
         return {"status": "unavailable", "cluster_status": None, "version": None}
+
+
+def bulk_index_documents(
+    index_name: str, documents: List[Dict[str, Any]]
+) -> Tuple[int, List[Dict[str, Any]]]:
+    """
+    Bulk-index a list of already-normalized documents into the given
+    index. Returns (success_count, list_of_errors). Never raises for
+    per-document failures — those are captured in the errors list so the
+    caller can record partial success (e.g. "48 of 50 rows indexed").
+
+    Raises OpenSearchException only for connection-level failures (the
+    whole cluster being unreachable), which the caller should treat as a
+    fatal upload failure rather than a per-row issue.
+    """
+    if not documents:
+        return 0, []
+
+    client = get_opensearch_client()
+    actions = [
+        {"_index": index_name, "_id": doc.get("log_id"), "_source": doc} for doc in documents
+    ]
+
+    success_count, errors = bulk(
+        client,
+        actions,
+        raise_on_error=False,
+        raise_on_exception=False,
+        stats_only=False,
+    )
+    return success_count, errors

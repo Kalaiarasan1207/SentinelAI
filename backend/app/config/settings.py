@@ -75,7 +75,9 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     LOG_DIR: str = "logs"
 
-    # --- Mock bootstrap credentials (Sprint 1 only — no registration flow yet) ---
+    # --- Log upload validation ---
+    MAX_UPLOAD_FILE_SIZE_MB: int = 50
+    ALLOWED_UPLOAD_EXTENSIONS: list[str] = ["csv", "json", "ndjson", "log"]
     MOCK_ADMIN_USERNAME: str = "admin"
     MOCK_ADMIN_PASSWORD: str = "changeme"
     MOCK_ADMIN_ROLE: str = "admin"
