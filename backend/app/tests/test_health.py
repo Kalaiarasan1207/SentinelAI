@@ -8,6 +8,7 @@ def test_health_endpoint_returns_ok(client):
     assert body["status"] == "ok"
     assert body["environment"] == "testing"
     assert "database" in body
+    assert "opensearch" in body
 
 
 def test_version_endpoint_returns_app_metadata(client):

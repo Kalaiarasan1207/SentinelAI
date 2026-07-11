@@ -51,6 +51,13 @@ async def lifespan(app: FastAPI):
         settings.ENVIRONMENT,
         settings.DEBUG,
     )
+    try:
+        from app.search.init_indices import initialize_indices
+
+        outcome = initialize_indices()
+        logger.info("OpenSearch index initialization: %s", outcome)
+    except Exception as exc:  # noqa: BLE001 - startup must not crash if OpenSearch is down
+        logger.warning("OpenSearch index initialization skipped (unavailable): %s", exc)
     yield
     logger.info("SentinelAI backend shutting down")
 

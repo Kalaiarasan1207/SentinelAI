@@ -51,9 +51,16 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "sentinelai"
     DATABASE_ECHO: bool = False
 
-    # --- OpenSearch (referenced now, wired up in a later sprint) --------
+    # --- OpenSearch ---
     OPENSEARCH_HOST: str = "localhost"
     OPENSEARCH_PORT: int = 9200
+    OPENSEARCH_SCHEME: str = "http"
+    OPENSEARCH_USE_SSL: bool = False
+    OPENSEARCH_VERIFY_CERTS: bool = False
+    OPENSEARCH_USERNAME: str = ""
+    OPENSEARCH_PASSWORD: str = ""
+    OPENSEARCH_INDEX_PREFIX: str = "sentinelai"
+    OPENSEARCH_REQUEST_TIMEOUT: int = 10
 
     # --- ChromaDB (referenced now, wired up in a later sprint) ----------
     CHROMADB_HOST: str = "localhost"
