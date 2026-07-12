@@ -11,6 +11,7 @@ from app.dependencies.database import get_db
 from app.repositories.log_upload_repository import LogUploadRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.log_search_service import LogSearchService
 from app.services.log_upload_service import LogUploadService
 
 
@@ -32,3 +33,7 @@ def get_log_upload_service(
     log_upload_repository: LogUploadRepository = Depends(get_log_upload_repository),
 ) -> LogUploadService:
     return LogUploadService(log_upload_repository)
+
+
+def get_log_search_service() -> LogSearchService:
+    return LogSearchService()
