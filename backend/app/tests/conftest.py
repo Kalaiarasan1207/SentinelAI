@@ -21,7 +21,42 @@ from app.models import audit_log, incident, log_upload, report, user  # noqa: F4
 
 
 @pytest.fixture(scope="session")
-def app():
+def _setup_test_database():
+    """
+    Creates all tables on the real test database (sentinelai_test) once
+    per test session, and drops them afterward.
+
+    Deliberately NOT autouse: it's a dependency of `app`/`client` (below)
+    and of `db_session`, so it only runs for tests that actually need a
+    real database (e.g. the /auth/login tests, which go through the
+    app's real `get_db` dependency, or explicit integration tests). Pure
+    unit tests — like the detection engine tests — never request `app`,
+    `client`, or `db_session`, so they run instantly with zero database
+    dependency, even if Postgres isn't running at all.
+
+    If the test database isn't reachable, only the tests that actually
+    depend on this fixture are skipped (with a clear message) — the rest
+    of the suite is unaffected.
+    """
+    try:
+        with app_engine.connect():
+            pass
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(
+            f"Test PostgreSQL database not reachable ({app_engine.url}); "
+            f"skipping tests that require it. Create it with:\n"
+            f'  docker exec -it sentinelai-postgres psql -U sentinelai -d sentinelai '
+            f'-c "CREATE DATABASE sentinelai_test;"\n'
+            f"Original error: {exc}"
+        )
+
+    Base.metadata.create_all(bind=app_engine)
+    yield
+    Base.metadata.drop_all(bind=app_engine)
+
+
+@pytest.fixture(scope="session")
+def app(_setup_test_database):
     return create_app()
 
 
@@ -30,45 +65,8 @@ def client(app) -> TestClient:
     return TestClient(app)
 
 
-@pytest.fixture(scope="session", autouse=True)
-def _setup_test_database():
-    """
-    Creates all tables on the real test database (sentinelai_test) once
-    per test session, and drops them afterward.
-
-    This is autouse + session-scoped so it runs before ANY test — not
-    just ones that explicitly request `db_session`. That matters because
-    plain TestClient-based tests (e.g. the /auth/login tests in
-    test_health.py) go through the app's real `get_db` dependency and hit
-    this same database, even though they never touch `db_session`
-    directly. Without this fixture running first, those tests fail with
-    "relation does not exist" purely due to fixture/test ordering — which
-    is exactly the bug this fixture fixes.
-
-    If the test database isn't reachable at all, the whole session exits
-    immediately with a clear message rather than producing a wall of
-    confusing per-test connection errors.
-    """
-    try:
-        with app_engine.connect():
-            pass
-    except Exception as exc:  # noqa: BLE001
-        pytest.exit(
-            f"Cannot reach the test PostgreSQL database ({app_engine.url}). "
-            f"Create it first, e.g.:\n"
-            f'  docker exec -it sentinelai-postgres psql -U sentinelai -d sentinelai '
-            f'-c "CREATE DATABASE sentinelai_test;"\n'
-            f"Original error: {exc}",
-            returncode=1,
-        )
-
-    Base.metadata.create_all(bind=app_engine)
-    yield
-    Base.metadata.drop_all(bind=app_engine)
-
-
 @pytest.fixture()
-def db_session():
+def db_session(_setup_test_database):
     """
     Function-scoped session wrapped in a transaction that's rolled back
     after each test, so tests never leak data into one another. Shares

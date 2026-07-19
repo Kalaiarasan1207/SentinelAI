@@ -9,7 +9,7 @@ from app.config.settings import get_settings
 from app.database.base import Base
 
 # Import all models so they are registered on Base.metadata before autogenerate runs.
-from app.models import user, incident, report, audit_log, log_upload  # noqa: F401
+from app.models import user, incident, report, audit_log, log_upload, sigma_rule_state  # noqa: F401
 
 config = context.config
 settings = get_settings()

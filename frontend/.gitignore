@@ -3,3 +3,5 @@ dist/
 .env
 .env.local
 *.log
+vite.config.js
+vite.config.d.ts

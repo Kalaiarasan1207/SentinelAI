@@ -1,0 +1,21 @@
+title: Network Connection From Suspicious Source Excluding Internal Range
+id: sentinelai-network-suspicious-004
+status: experimental
+description: Detects a network log entry with both a destination and protocol recorded, excluding traffic already tagged informational, as a broad example of combining multiple mandatory selections with a negation.
+author: SentinelAI
+date: 2026-07-12
+logsource:
+  category: network
+detection:
+  selection_has_destination:
+    destination_ip|re: '.+'
+  selection_has_protocol:
+    protocol|re: '.+'
+  filter_informational:
+    severity: 'informational'
+  condition: all of selection_* and not filter_informational
+level: low
+tags:
+  - attack.command_and_control
+falsepositives:
+  - Standard, expected outbound network traffic

@@ -1,0 +1,32 @@
+# Asset importance configuration for risk scoring.
+#
+# Maps hostname patterns (wildcards supported, e.g. "dc-*") to an
+# importance tier. Assets not matching any pattern fall back to
+# `default_importance`. Valid tiers: critical, high, medium, low.
+#
+# This is intentionally simple, editable config — not a database table —
+# so it's easy to adjust as your environment's asset inventory changes,
+# similar to how Sigma rules live as editable YAML files rather than
+# hardcoded Python.
+
+default_importance: medium
+
+assets:
+  - pattern: "dc-*"
+    importance: critical
+  - pattern: "*domain-controller*"
+    importance: critical
+  - pattern: "prod-db-*"
+    importance: critical
+  - pattern: "prod-*"
+    importance: high
+  - pattern: "web-*"
+    importance: high
+  - pattern: "staging-*"
+    importance: medium
+  - pattern: "test-*"
+    importance: low
+  - pattern: "dev-*"
+    importance: low
+  - pattern: "sandbox-*"
+    importance: low

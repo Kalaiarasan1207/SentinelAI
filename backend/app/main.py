@@ -58,6 +58,29 @@ async def lifespan(app: FastAPI):
         logger.info("OpenSearch index initialization: %s", outcome)
     except Exception as exc:  # noqa: BLE001 - startup must not crash if OpenSearch is down
         logger.warning("OpenSearch index initialization skipped (unavailable): %s", exc)
+
+    try:
+        from app.database.session import SessionLocal
+        from app.dependencies.services import get_sigma_detector
+        from app.repositories.sigma_rule_repository import SigmaRuleRepository
+        from app.services.rule_management_service import RuleManagementService
+
+        db = SessionLocal()
+        try:
+            rule_service = RuleManagementService(
+                get_sigma_detector(), SigmaRuleRepository(db), settings.SIGMA_RULES_DIR
+            )
+            states = rule_service.sync_from_disk()
+            logger.info("Sigma rule state sync complete: %d rule(s)", len(states))
+        finally:
+            db.close()
+    except Exception as exc:  # noqa: BLE001 - startup must not crash if the DB is down
+        logger.warning(
+            "Sigma rule state sync skipped (database unavailable); rules loaded from disk "
+            "with default enabled state only: %s",
+            exc,
+        )
+
     yield
     logger.info("SentinelAI backend shutting down")
 

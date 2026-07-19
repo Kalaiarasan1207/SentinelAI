@@ -1,0 +1,20 @@
+title: Suspicious Admin Account Activity
+id: sentinelai-suspicious-admin-002
+status: stable
+description: Detects activity from an account with 'admin' in its username combined with a login action, which may indicate targeted credential abuse of privileged accounts.
+author: SentinelAI
+date: 2026-07-12
+logsource:
+  category: authentication
+detection:
+  selection_admin_user:
+    username|contains: 'admin'
+  selection_login_action:
+    action: 'login'
+  condition: selection_admin_user and selection_login_action
+level: medium
+tags:
+  - attack.privilege_escalation
+  - attack.t1078
+falsepositives:
+  - Legitimate administrator logins

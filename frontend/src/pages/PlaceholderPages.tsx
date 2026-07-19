@@ -12,15 +12,6 @@ function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   );
 }
 
-export function IncidentsPage() {
-  return (
-    <PlaceholderPage
-      title="Incidents"
-      description="Incident detection, investigation, and agent trace views will be implemented in a later sprint."
-    />
-  );
-}
-
 export function ReportsPage() {
   return (
     <PlaceholderPage

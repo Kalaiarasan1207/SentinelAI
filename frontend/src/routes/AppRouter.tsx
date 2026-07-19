@@ -7,7 +7,10 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { UploadLogsPage } from "@/pages/UploadLogsPage";
 import { LogExplorerPage } from "@/pages/LogExplorerPage";
 import { SearchPage } from "@/pages/SearchPage";
-import { AuditLogsPage, IncidentsPage, ReportsPage } from "@/pages/PlaceholderPages";
+import { AlertsPage } from "@/pages/AlertsPage";
+import { IncidentsPage } from "@/pages/IncidentsPage";
+import { IncidentDetailPage } from "@/pages/IncidentDetailPage";
+import { AuditLogsPage, ReportsPage } from "@/pages/PlaceholderPages";
 
 export function AppRouter() {
   return (
@@ -21,7 +24,9 @@ export function AppRouter() {
           <Route path="/logs/upload" element={<UploadLogsPage />} />
           <Route path="/logs/explorer" element={<LogExplorerPage />} />
           <Route path="/logs/search" element={<SearchPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/incidents/:incidentId" element={<IncidentDetailPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/audit-logs" element={<AuditLogsPage />} />
         </Route>

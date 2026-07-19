@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getHealth, getVersion } from "@/api/system";
 import { Loading } from "@/components/Loading";
 import { ErrorState } from "@/components/ErrorState";
+import { MetricsPanel } from "@/components/incidents/MetricsPanel";
 
 export function DashboardPage() {
   const healthQuery = useQuery({ queryKey: ["health"], queryFn: getHealth });
@@ -29,8 +30,7 @@ export function DashboardPage() {
       <div>
         <h2 className="text-xl font-semibold text-white">Dashboard</h2>
         <p className="text-sm text-muted">
-          Sprint 1 foundation shell — detection, agent, and reporting widgets land in later
-          sprints.
+          System status and platform-wide detection metrics.
         </p>
       </div>
 
@@ -41,6 +41,8 @@ export function DashboardPage() {
         <StatusCard title="API Status" value={healthQuery.data?.status ?? "-"} />
         <StatusCard title="Database" value={healthQuery.data?.database ?? "-"} />
       </div>
+
+      <MetricsPanel />
     </div>
   );
 }

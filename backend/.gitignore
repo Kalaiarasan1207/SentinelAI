@@ -9,3 +9,4 @@ logs/
 .mypy_cache/
 htmlcov/
 .coverage
+detection_models/*.joblib

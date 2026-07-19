@@ -78,6 +78,20 @@ class Settings(BaseSettings):
     # --- Log upload validation ---
     MAX_UPLOAD_FILE_SIZE_MB: int = 50
     ALLOWED_UPLOAD_EXTENSIONS: list[str] = ["csv", "json", "ndjson", "log"]
+
+    # --- Sigma detection rules ---
+    SIGMA_RULES_DIR: str = "detection_rules/sigma"
+
+    # --- Anomaly detection (Isolation Forest) ---
+    ANOMALY_MODEL_PATH: str = "detection_models/isolation_forest.joblib"
+    ANOMALY_CONTAMINATION: float = 0.05
+    ANOMALY_MIN_TRAINING_SAMPLES: int = 20
+    ANOMALY_N_ESTIMATORS: int = 100
+    ANOMALY_RANDOM_STATE: int = 42
+
+    # --- Risk scoring ---
+    ASSET_IMPORTANCE_CONFIG_PATH: str = "detection_rules/asset_importance.yml"
+    RISK_FREQUENCY_WINDOW_MINUTES: int = 60
     MOCK_ADMIN_USERNAME: str = "admin"
     MOCK_ADMIN_PASSWORD: str = "changeme"
     MOCK_ADMIN_ROLE: str = "admin"
@@ -111,7 +125,24 @@ class DevelopmentSettings(Settings):
 class TestingSettings(Settings):
     ENVIRONMENT: Literal["development", "testing", "production"] = "testing"
     DEBUG: bool = True
-    POSTGRES_DB: str = "sentinelai_test"
+
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        """
+        Deliberately overrides the base property rather than relying on a
+        different POSTGRES_DB class default — a class-level default field
+        can be silently overridden by an explicit POSTGRES_DB value in
+        .env (env_file values take precedence over field defaults in
+        Pydantic Settings), which previously caused test runs to target
+        the real development database instead of an isolated test one.
+        This property forces a "_test" suffix unconditionally, so test
+        isolation can never accidentally depend on .env not defining
+        POSTGRES_DB.
+        """
+        return (
+            f"postgresql+psycopg2://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}_test"
+        )
 
 
 class ProductionSettings(Settings):

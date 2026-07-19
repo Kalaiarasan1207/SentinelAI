@@ -1,0 +1,22 @@
+title: Failed Login Attempt
+id: sentinelai-failed-login-001
+status: stable
+description: Detects a log entry indicating a failed login attempt, based on the normalized 'action' field or free-text message.
+references:
+  - internal://sentinelai/sprint3
+author: SentinelAI
+date: 2026-07-12
+logsource:
+  category: authentication
+detection:
+  selection_action:
+    action|contains: 'failed_login'
+  selection_message:
+    message|contains: 'failed login'
+  condition: 1 of selection_*
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1110
+falsepositives:
+  - Legitimate user mistyping their password

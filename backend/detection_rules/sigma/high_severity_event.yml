@@ -1,0 +1,19 @@
+title: High Severity Log Event
+id: sentinelai-high-severity-003
+status: stable
+description: Detects any normalized log entry whose severity is critical or error, surfacing high-impact events regardless of source system.
+author: SentinelAI
+date: 2026-07-12
+logsource:
+  category: any
+detection:
+  selection_severity:
+    severity:
+      - 'critical'
+      - 'error'
+  condition: selection_severity
+level: high
+tags:
+  - attack.impact
+falsepositives:
+  - Noisy or misconfigured logging sources that overuse high severities

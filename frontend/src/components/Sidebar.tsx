@@ -5,6 +5,7 @@ const NAV_ITEMS = [
   { label: "Upload Logs", to: "/logs/upload" },
   { label: "Log Explorer", to: "/logs/explorer" },
   { label: "Search Logs", to: "/logs/search" },
+  { label: "Alerts", to: "/alerts" },
   { label: "Incidents", to: "/incidents" },
   { label: "Reports", to: "/reports" },
   { label: "Audit Logs", to: "/audit-logs" },
