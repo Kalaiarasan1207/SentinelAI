@@ -60,6 +60,14 @@ async def lifespan(app: FastAPI):
         logger.warning("OpenSearch index initialization skipped (unavailable): %s", exc)
 
     try:
+        from app.rag.init_collections import initialize_collections
+
+        chroma_outcome = initialize_collections()
+        logger.info("ChromaDB collection initialization: %s", chroma_outcome)
+    except Exception as exc:  # noqa: BLE001 - startup must not crash if ChromaDB is down
+        logger.warning("ChromaDB collection initialization skipped (unavailable): %s", exc)
+
+    try:
         from app.database.session import SessionLocal
         from app.dependencies.services import get_sigma_detector
         from app.repositories.sigma_rule_repository import SigmaRuleRepository

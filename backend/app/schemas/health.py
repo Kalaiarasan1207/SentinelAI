@@ -10,6 +10,7 @@ class HealthResponse(BaseModel):
     database: str
     opensearch: str
     opensearch_cluster_status: Optional[str] = None
+    chromadb: str
 
 
 class VersionResponse(BaseModel):

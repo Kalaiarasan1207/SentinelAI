@@ -64,7 +64,12 @@ class Settings(BaseSettings):
 
     # --- ChromaDB (referenced now, wired up in a later sprint) ----------
     CHROMADB_HOST: str = "localhost"
-    CHROMADB_PORT: int = 8000
+    CHROMADB_PORT: int = 8001
+    CHROMADB_COLLECTION_PREFIX: str = "sentinelai"
+    CHROMADB_EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
+
+    # --- Knowledge base source data (Sprint 4) ---
+    KNOWLEDGE_BASE_DIR: str = "knowledge_base"
 
     # --- Ollama (referenced now, wired up in a later sprint) ------------
     OLLAMA_HOST: str = "localhost"
