@@ -1,0 +1,11 @@
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+rich>=13.7.0
+flask>=3.0.0
+psutil>=5.9.0
+
+# Optional: only needed if you later want to power the agents with live
+# Claude API reasoning instead of the built-in simulated logic. Not required
+# to run this project — everything works fully offline and for free without it.
+# anthropic>=0.40.0

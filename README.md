@@ -1,393 +1,186 @@
-# SentinelAI
+# SentinelAI — Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform
 
-**Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform**
-
-> **Sprint 1** — Project Foundation (backend, frontend, database, Docker, auth).
-> **Sprint 2** — Log Ingestion & OpenSearch Integration: upload CSV/JSON log
-> files, normalize them into a common schema, index them into OpenSearch,
-> and search/browse them from the dashboard.
->
-> Still not implemented: AI agents, LangGraph, RAG, or automated threat
-> detection (Sigma rules / anomaly detection) — those are Sprint 3+.
-> See `docs/architecture/SentinelAI_Sprint0_SAD.md` for the full architecture
-> and sprint roadmap.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | React, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query |
-| Backend | FastAPI, Python 3.12, SQLAlchemy 2.0, Alembic |
-| Log Storage & Search | OpenSearch (4 indices: system, security, application, network) |
-| Relational Storage | PostgreSQL (users, incidents, reports, audit logs, upload metadata) |
-| AI (future sprints) | LangGraph, LangChain, Ollama, Llama 3.2 (3B) |
-| Knowledge (future sprints) | ChromaDB, MITRE ATT&CK, Sigma Rules, NVD, CISA |
-
-Everything runs **100% locally** with **no paid APIs**.
-
----
-
-## What Sprint 2 Added
-
-- **Log ingestion**: `POST /logs/upload` accepts CSV or JSON/NDJSON files
-- **Normalization**: arbitrary source field names (`src_ip`, `srcip`,
-  `source_address`, ...) are mapped onto one common schema before indexing
-- **Search & browse**: full-text search, filtering by index/severity,
-  pagination, and a log detail view, all backed by OpenSearch
-- **Statistics**: aggregate counts by severity and by day
-- **Frontend pages**: Upload Logs, Log Explorer, Search Logs — all wired
-  to the live API via TanStack Query
-- **Testing**: unit tests (parsers, normalizer, service logic) plus real
-  integration tests against a live Postgres + OpenSearch (`pytest -m integration`)
-
----
-
-## Folder Structure
+A working Python prototype that scans **real, live activity on your own computer**
+(real running processes, real network connections) and runs it through an
+agentic pipeline:
 
 ```
-SentinelAI/
-├── backend/
-│   ├── app/
-│   │   ├── main.py                 # FastAPI application factory
-│   │   ├── api/v1/                 # Versioned API routes (health, auth, logs)
-│   │   ├── core/                   # Security (JWT, password hashing)
-│   │   ├── config/                 # Pydantic settings (dev/test/prod)
-│   │   ├── middleware/             # Request logging middleware
-│   │   ├── dependencies/           # FastAPI DI providers
-│   │   ├── database/               # SQLAlchemy engine/session/base
-│   │   ├── search/                 # OpenSearch client, index definitions, init
-│   │   ├── models/                 # ORM models (users, incidents, reports, audit_logs, log_uploads)
-│   │   ├── schemas/                # Pydantic request/response schemas
-│   │   ├── services/                # Business logic layer
-│   │   │   └── parsers/             # CSV/JSON log parsers (Strategy pattern)
-│   │   ├── repositories/           # Data access layer (Repository Pattern)
-│   │   ├── utils/
-│   │   ├── logging/                 # Structured console/file logging
-│   │   ├── exceptions/              # Custom exceptions + global handlers
-│   │   └── tests/                   # Pytest suite
-│   │       └── integration/         # Tests requiring real Postgres/OpenSearch
-│   ├── alembic/                     # DB migrations
-│   ├── requirements.txt
-│   ├── pytest.ini
-│   ├── .env.example
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   │   ├── api/                     # Axios client + endpoint functions (auth, system, logs)
-│   │   ├── components/
-│   │   │   └── logs/                # Upload dropzone, log table, detail drawer, filters, etc.
-│   │   ├── layouts/                  # DashboardLayout
-│   │   ├── pages/                    # Login, Dashboard, Upload Logs, Log Explorer, Search, placeholders
-│   │   ├── routes/                   # AppRouter, ProtectedRoute
-│   │   └── types/
-│   ├── package.json
-│   ├── .env.example
-│   └── Dockerfile
-├── docs/
-│   └── architecture/                 # Sprint 0 Software Architecture Document
-└── docker-compose.yml
+Real Activity Collection (this computer)
+        |
+ML Anomaly Detection
+        |
+Multi-Agent System
+    |    |    |
+Investigator  Threat  Risk   Agents
+    |    |    |
+Response Agent
+        |
+Human Approval
+        |
+Digital Twin (simulation only)
+        |
+SOC Dashboard
 ```
 
----
+Nothing here is pre-written sample data, and nothing here ever actually
+blocks, disconnects, or changes anything on your real machine - every
+proposed action is simulated only, after a human approves it.
 
-## Prerequisites
+## What this prototype actually does
 
-- Python 3.12+
-- Node.js 20+
-- Docker & Docker Compose
-- ~16GB RAM recommended (for later sprints running Ollama + Llama 3.2 3B)
+1. **`real_log_collector.py`** — collects real activity right now, via
+   `psutil`: every network connection with a real remote peer, plus a
+   sample of currently running processes. No synthetic/fake data.
+2. **`anomaly_detector.py`** — an `IsolationForest` (unsupervised ML) scores
+   every collected entry and clusters related events into a short list of
+   candidate findings. This is classical ML, not an LLM — it's the cheap
+   first-pass filter that decides what's worth an agent's attention.
+3. **`agents/`** — four Claude-powered agents, each with a narrow job:
+   - `InvestigatorAgent` — describes what a process is actually doing, in
+     plain language, without claiming to know intent.
+   - `ThreatAgent` — classifies the finding using honest, evidence-based
+     categories (External Connection, High Connection Fan-Out,
+     Elevated-Privilege Activity, Benign Anomaly) - not named attacks it
+     can't actually verify.
+   - `RiskAgent` — turns the classification into a 0–100 risk score.
+   - `ResponseAgent` — proposes a proportionate next step. **It never
+     executes anything itself.**
+4. **Human Approval** — every proposed response is gated behind an explicit
+   approval step, in the terminal or the web dashboard. Nothing in this
+   system auto-executes.
+5. **`digital_twin.py`** — before anything would happen for real, this
+   simulates the *effect* of the approved action (containment %, estimated
+   disruption) so the approver can see a projected outcome. **It never
+   touches anything real.**
+6. **`dashboard.py`** / the web dashboard — renders everything live, either
+   in the terminal (`rich`) or in a browser (Flask).
 
----
-
-## Installation
-
-### 1. Clone and configure environment files
+## Setup
 
 ```bash
-git clone https://github.com/<your-username>/SentinelAI.git
-cd SentinelAI
-
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-Edit `backend/.env` and change `SECRET_KEY` and the mock admin credentials
-for anything beyond local development.
-
-### 2. Backend — install dependencies
-
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-python -m pip install --upgrade pip
+cd sentinelai
 pip install -r requirements.txt
 ```
 
-This includes `opensearch-py` (OpenSearch client) and `python-dateutil`
-(flexible timestamp parsing for log normalization), added in Sprint 2.
+No API key, no billing, no paid services required. Agents default to
+**simulated mode** — deterministic, rule-based reasoning that mimics what
+an LLM-based agent would conclude, using the real evidence available
+(is the remote address external, does the process run with elevated
+privileges, how many distinct remote addresses did it contact).
 
-### 3. Frontend — install dependencies
-
-```bash
-cd frontend
-npm install
-```
-
----
-
-## Running Locally (without Docker)
-
-**Start PostgreSQL and OpenSearch** (via Docker is easiest even in local-run mode):
+### Optional: live Claude reasoning
 
 ```bash
-docker compose up -d postgres opensearch
+pip install anthropic
+export ANTHROPIC_API_KEY=sk-ant-...   # requires a funded console.anthropic.com account
 ```
 
-OpenSearch takes noticeably longer to start than Postgres (20-30 seconds
-typical). Check both are healthy before continuing:
+If either the key or the package is missing, or a live call ever errors
+out, each agent falls back to its simulated response automatically.
+
+## Running it (terminal version)
 
 ```bash
-docker compose ps
+python main.py                    # interactive, asks for approval per finding
+python main.py --auto-approve     # non-interactive demo
+python main.py --max-logs 200     # collect fewer/more real entries
+python main.py --max-incidents 2  # limit how many findings go through the agents
 ```
 
-> **Note on `OPENSEARCH_INITIAL_ADMIN_PASSWORD`:** OpenSearch 2.12+
-> requires this environment variable to be set even when the security
-> plugin is disabled for local dev, or the container will crash-loop on
-> startup. It's already set in `docker-compose.yml` — no action needed
-> unless you're editing that file.
-
-**Run database migrations:**
+## Running it (web dashboard version)
 
 ```bash
-cd backend
-alembic upgrade head
+python webapp.py
 ```
 
-**Run the backend:**
+Then open **http://127.0.0.1:5000**. You'll be asked to sign in (click
+"Create one" to make an account — stored locally, hashed, never plain
+text). Once signed in, click **Scan This Computer** to collect real
+activity from your machine right now, then approve or reject each finding.
 
-```bash
-cd backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+### A note on permissions (Windows)
 
-On startup, the backend automatically creates the four OpenSearch log
-indices if they don't already exist (`sentinelai-system_logs`,
-`sentinelai-security_logs`, `sentinelai-application_logs`,
-`sentinelai-network_logs`). This is safe to run repeatedly — existing
-indices are left untouched.
+`psutil` can see your own processes and connections without any special
+permissions. Running your terminal **as Administrator** lets it see a
+fuller picture (connections belonging to other users' processes / system
+services) — not required, just more complete if you want it.
 
-- API root: http://localhost:8000/api/v1
-- Swagger docs: http://localhost:8000/docs
-- Health check: http://localhost:8000/api/v1/health — now also reports
-  OpenSearch connectivity (`"opensearch": "connected"`)
+## Deploying it online (free, no credit card)
 
-**Run the frontend:**
+The web dashboard can be deployed to [Render](https://render.com)'s free
+tier using the included `render.yaml` Blueprint — see the file for the
+build/start commands. Note: since this version scans the *server's own*
+process/connection list rather than a laptop's, what it finds when
+deployed will reflect Render's container, not your personal computer —
+this project is primarily meant to be run locally for that reason.
 
-```bash
-cd frontend
-npm install
-npm run build   # first time: verifies the TypeScript compiles cleanly
-npm run dev
-```
+## Design notes / talking points for your writeup or demo
 
-- App: http://localhost:5173
-- Default mock login: `admin` / `changeme` (Sprint 1 only — no registration flow yet)
+- **Why real data instead of synthetic scenarios:** it's more convincing
+  and more honest — every finding reflects genuinely live activity on the
+  machine, not a scripted "gotcha" moment. The tradeoff is that most
+  findings will be legitimate software, which is exactly why every agent
+  is written to avoid overclaiming malicious intent it can't verify.
+- **Why ML first, then agents:** IsolationForest runs over every entry in
+  milliseconds and needs no labeled attack data. It's the funnel that
+  keeps LLM calls (slower, costlier, better at *reasoning*) focused on the
+  handful of entries that actually look statistically unusual.
+- **Why evidence-based categories instead of named attacks:** claiming to
+  have detected "Brute Force" or "Data Exfiltration" from real background
+  telemetry — with no threat-intelligence database and no ground truth —
+  would be an overclaim. The categories used here (External Connection,
+  High Connection Fan-Out, Elevated-Privilege Activity, Benign Anomaly)
+  are only ever things the collected evidence can actually support.
+- **Why a human approval gate, and why the Response Agent never executes
+  anything:** this is the core safety property of the whole system, and it
+  matters even more with real data — nothing on your actual computer is
+  ever touched. Every action is proposed, then simulated, never executed.
+- **Why simulate before "acting" (Digital Twin):** even after approval,
+  nothing real happens — the Digital Twin only projects what *would*
+  happen, which is what makes it safe to demo against a real, live machine
+  in the first place.
 
----
+## Extending this into a "real" production system
 
-## Running with Docker Compose (full stack)
+This prototype intentionally monitors one real machine via `psutil` so it
+runs safely and freely, with no live infrastructure at risk. A production
+version would swap in:
 
-```bash
-docker compose up --build
-```
-
-This starts: `backend`, `frontend`, `postgres`, `opensearch`, `chromadb`, `ollama`.
-
-Once containers are healthy, run migrations inside the backend container:
-
-```bash
-docker compose exec backend alembic upgrade head
-```
-
-Access points:
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8000/api/v1
-- Swagger: http://localhost:8000/docs
-- OpenSearch: http://localhost:9200
-- ChromaDB: http://localhost:8000 (internal container port; mapped per compose file)
-- Ollama: http://localhost:11434
-
-To stop everything:
-
-```bash
-docker compose down
-```
-
-To stop and wipe all data volumes (fresh start):
-
-```bash
-docker compose down -v
-```
-
----
-
-## Uploading Log Files
-
-### Via the dashboard
-
-1. Log in at http://localhost:5173
-2. Click **Upload Logs** in the sidebar
-3. Choose a target index (Security Logs, System Logs, Application Logs, or Network Logs)
-4. Drag & drop a CSV or JSON file, or click to browse
-5. Check **Log Explorer** to see the parsed, normalized entries
-
-### Via the API directly
-
-**Get a token:**
-```bash
-curl -X POST http://localhost:8000/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"changeme"}'
-```
-
-**Upload a file** (example CSV content):
-```csv
-user,action,src_ip
-alice,login,192.168.1.10
-bob,logout,192.168.1.15
-```
-```bash
-curl -X POST http://localhost:8000/api/v1/logs/upload \
-  -H "Authorization: Bearer <access_token>" \
-  -F "file=@test.csv" \
-  -F "index_type=security_logs"
-```
-
-**Search what you just uploaded:**
-```bash
-curl "http://localhost:8000/api/v1/logs/search?q=login" \
-  -H "Authorization: Bearer <access_token>"
-```
-
-### Supported formats
-
-| Format | Notes |
+| Prototype piece | Production equivalent |
 |---|---|
-| CSV | First row must be a header; BOM-prefixed files (common from Excel) are handled automatically |
-| JSON | Either a single JSON array `[{...}, {...}]`, or newline-delimited JSON (one object per line) |
+| `real_log_collector.py` | Real SIEM/EDR feed across many hosts (Splunk, Elastic, Sentinel) via API/Kafka |
+| `IsolationForest` | Same idea, or a supervised model trained on labeled incidents |
+| Evidence-based categories | A real threat-intelligence feed / MITRE ATT&CK mapping with actual corroborating signals |
+| CLI/web approval | Slack/Teams approval workflow or SOAR ticketing integration |
+| `digital_twin.py` | An actual network/asset graph reflecting real topology |
+| Response actions (simulated only) | Real EDR/firewall API calls, still gated by the same approval step |
 
-### Field mapping
+## File structure
 
-Uploaded files don't need to match an exact schema — common aliases are
-recognized automatically (case-insensitive):
-
-| Canonical field | Recognized aliases |
-|---|---|
-| `timestamp` | `timestamp`, `time`, `datetime`, `date`, `@timestamp`, `event_time` |
-| `source_ip` | `source_ip`, `src_ip`, `srcip`, `source_address`, `client_ip`, `ip_src` |
-| `destination_ip` | `destination_ip`, `dst_ip`, `dstip`, `dest_ip`, `ip_dst` |
-| `username` | `username`, `user`, `user_name`, `account`, `actor`, `login` |
-| `hostname` | `hostname`, `host`, `host_name`, `computer`, `device_name` |
-| `severity` | `severity`, `level`, `log_level`, `priority` (also normalizes syslog numeric levels and synonyms like `warn` → `warning`) |
-
-Any fields that don't match a known alias are preserved (not discarded)
-inside the `raw_log` field of the indexed document.
-
----
-
-## API Reference (Sprint 1 + 2)
-
-Full interactive docs are always available at `/docs` (Swagger) once the
-backend is running. Summary of the current endpoint surface:
-
-| Method | Endpoint | Description | Auth |
-|---|---|---|---|
-| POST | `/api/v1/auth/login` | Log in, receive JWT access/refresh tokens | — |
-| GET | `/api/v1/auth/me` | Return the identity encoded in the current token | Any role |
-| GET | `/api/v1/health` | App, database, and OpenSearch connectivity status | — |
-| GET | `/api/v1/version` | App name/version/environment | — |
-| POST | `/api/v1/logs/upload` | Upload a CSV/JSON log file for parsing + indexing | Any role |
-| GET | `/api/v1/logs` | List log entries, paginated, filterable by index/severity | Any role |
-| GET | `/api/v1/logs/search` | Full-text search across log entries | Any role |
-| GET | `/api/v1/logs/{log_id}` | Get a single log entry by ID | Any role |
-| DELETE | `/api/v1/logs/{log_id}` | Delete a single log entry | admin, analyst |
-| GET | `/api/v1/logs/statistics` | Aggregate counts by severity and by day | Any role |
-| POST | `/api/v1/logs/reindex` | Recreate any missing OpenSearch indices | admin only |
-
----
-
-## Running Tests
-
-```bash
-cd backend
-pytest
 ```
-
-Tests run against `ENVIRONMENT=testing`, which uses a separate database
-name (`sentinelai_test`) via `TestingSettings`. Table creation/teardown
-for this database is handled automatically by a session-scoped pytest
-fixture — no manual migration step needed for tests.
-
-**One-time setup for integration tests:** create the test database if it
-doesn't already exist:
-```bash
-docker exec -it sentinelai-postgres psql -U sentinelai -d sentinelai -c "CREATE DATABASE sentinelai_test;"
+sentinelai/
+├── main.py                  # CLI entry point
+├── orchestrator.py          # Wires the full pipeline together (CLI version)
+├── webapp.py                # Flask entry point (web dashboard version)
+├── auth.py                  # SQLite/Postgres-backed username/password auth
+├── real_log_collector.py    # Collects REAL activity via psutil
+├── anomaly_detector.py      # IsolationForest-based ML anomaly detection
+├── digital_twin.py          # Simulates response-action outcomes (never real)
+├── dashboard.py             # Rich-based terminal SOC dashboard rendering
+├── agents/
+│   ├── base_agent.py        # Shared Claude API wrapper + simulated fallback
+│   ├── investigator_agent.py
+│   ├── threat_agent.py
+│   ├── risk_agent.py
+│   └── response_agent.py
+├── templates/
+│   ├── index.html           # Web dashboard page
+│   ├── login.html           # Sign-in page
+│   └── signup.html          # Account creation page
+├── static/
+│   ├── style.css            # Web dashboard + auth page styling
+│   └── app.js                # Web dashboard frontend logic
+├── render.yaml               # Render Blueprint for free deployment
+├── requirements.txt
+└── README.md
 ```
-
-**Run only fast unit tests** (parsers, normalizer, schemas, mocked services/API — no real DB/OpenSearch required):
-```bash
-pytest -m "not integration"
-```
-
-**Run only integration tests** (real Postgres + real OpenSearch):
-```bash
-pytest -m integration
-```
-
-Integration tests skip gracefully (rather than fail) if OpenSearch isn't
-reachable, since it's slower to start than Postgres. If the test
-*database* itself isn't reachable at all, the whole session exits
-immediately with a clear message rather than a wall of unrelated failures.
-
----
-
-## Development Workflow
-
-1. Branch from `develop`: `git checkout -b feature/<short-description>`
-2. Make changes, keeping within the layer boundaries (routers call
-   services, services call repositories — never skip layers).
-3. Run `pytest` before committing.
-4. Commit using Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`).
-5. Open a PR into `develop`.
-6. Release branches (`release/vX.Y.Z`) are cut from `develop` and merged
-   into `main` when stable.
-
-See `docs/architecture/SentinelAI_Sprint0_SAD.md` for full coding
-standards, branching strategy, and the sprint roadmap.
-
----
-
-## Current Scope Notes (Sprint 1 + 2)
-
-- **No detection logic yet** (Sigma rules / Isolation Forest anomaly
-  detection) — this is Sprint 3. Right now, uploaded logs are stored and
-  searchable, but nothing automatically flags them as suspicious.
-- **No AI agents / LangGraph / RAG** yet — Sprints 4–6.
-- **No registration flow** — login only, with a mock-admin fallback
-  defined in `backend/.env` (`MOCK_ADMIN_USERNAME` / `MOCK_ADMIN_PASSWORD`).
-- **Incidents/Reports/Audit Logs pages are still placeholders** — their
-  backing tables exist (Sprint 1 migration) but no business logic writes
-  to them yet.
-- **Upload history isn't persisted to a dedicated list view** — the
-  `log_uploads` table records every upload's outcome, but there's no
-  `GET /logs/uploads` endpoint yet; the Upload Logs page only shows the
-  current browser session's history.
-
----
-
-## License
-
-Internal / academic project — license to be finalized before public release.

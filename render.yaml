@@ -1,0 +1,19 @@
+databases:
+  - name: sentinelai-db
+    plan: free
+
+services:
+  - type: web
+    name: sentinelai
+    env: python
+    plan: free
+    rootDir: sentinelai
+    buildCommand: "pip install -r requirements.txt gunicorn psycopg2-binary"
+    startCommand: "gunicorn webapp:app --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: SENTINELAI_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sentinelai-db
+          property: connectionString

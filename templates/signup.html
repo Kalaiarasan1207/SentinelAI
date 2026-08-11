@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Create account — SentinelAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand-block auth-brand">
+      <div class="brand-mark">SA</div>
+      <div>
+        <div class="brand-name">SentinelAI</div>
+        <div class="brand-sub">Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform</div>
+      </div>
+    </div>
+
+    <h1 class="auth-title">Create account</h1>
+    <p style="color:var(--text-muted);font-size:12.5px;margin:-14px 0 20px;line-height:1.5;">
+      Create an analyst account to access the Security Operations Center dashboard.
+    </p>
+
+    {% if error %}
+      <div class="auth-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="auth-form">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username or '' }}" autofocus required />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="6" required />
+      </div>
+      <div class="field">
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" minlength="6" required />
+      </div>
+      <button type="submit" class="btn btn-run auth-submit">Create account</button>
+    </form>
+
+    <div class="auth-switch">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

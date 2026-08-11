@@ -1,0 +1,3 @@
+﻿user,action,src_ip
+alice,login,192.168.1.10
+bob,logout,192.168.1.15

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SentinelAI — Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ HEADER ============ -->
+  <div class="header">
+    <div class="brand-block">
+      <div class="brand-mark">SA</div>
+      <div>
+        <div class="brand-name">SentinelAI</div>
+        <div class="brand-sub">Autonomous Multi-Agent Cybersecurity Threat Detection and Response Platform</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="modePill" class="mode-pill sim"><span class="dot"></span>—</span>
+      <div class="user-chip" style="margin-top:8px;">
+        {{ username }} · <a href="{{ url_for('logout') }}">Sign out</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="platform-tagline">
+    AI agents collaborate to detect, investigate, assess, and recommend responses to real activity on this
+    computer &mdash; a human security analyst remains in control of every decision.
+  </div>
+
+  <!-- ============ AI TECHNOLOGY BAR ============ -->
+  <div id="aiTechBar" class="ai-tech-bar">
+    <span class="ai-tech-label">AI Reasoning Engine:</span>
+    <span id="aiTechValue" class="ai-tech-value">—</span>
+  </div>
+
+  <!-- ============ SCAN CONTROL ============ -->
+  <div class="controls controls-simple">
+    <div class="field">
+      <label for="fMax">Maximum Incidents to Analyze</label>
+      <input id="fMax" type="number" value="4" min="1" max="10" />
+    </div>
+    <button id="runBtn" class="btn btn-run">Scan This Computer</button>
+  </div>
+  <div class="scan-note">
+    Scans real, live processes and network connections on this machine right now &mdash; nothing here is pre-written sample data.
+  </div>
+
+  <!-- ============ SOC STATS ============ -->
+  <div id="statsRow" class="stats" style="display:none;">
+    <div class="stat"><div class="num" id="statLogs">—</div><div class="label">Activity Checked</div></div>
+    <div class="stat"><div class="num" id="statThreats">—</div><div class="label">Findings</div></div>
+    <div class="stat"><div class="num sev-critical-text" id="statCritical">—</div><div class="label">Critical</div></div>
+    <div class="stat"><div class="num sev-medium-text" id="statAwaiting">—</div><div class="label">Needs Your Review</div></div>
+  </div>
+
+  <div id="processingBanner" class="processing-banner" style="display:none;">
+    <span class="spinner"></span> Scanning this computer and running the agent investigation&hellip;
+  </div>
+
+  <div class="queue-title">Findings</div>
+  <div id="queue">
+    <div class="empty-state">Click "Scan This Computer" to check real, live activity on this machine.</div>
+  </div>
+
+  <div id="summarySection" class="summary" style="display:none;">
+    <div class="queue-title">Scan Summary</div>
+    <table>
+      <thead>
+        <tr><th>Finding ID</th><th>Process</th><th>Category</th><th>Severity</th><th>Analyst Decision</th><th>Residual Risk</th></tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    SentinelAI does not automatically take action on this computer. AI agents analyze real activity and recommend
+    a response; the Digital Twin only simulates the outcome; the final decision always remains with you. Nothing is
+    ever actually blocked, disconnected, or changed on this machine by this platform.
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

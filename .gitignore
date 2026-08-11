@@ -1,1 +1,7 @@
-test.csv
+__pycache__/
+*.pyc
+venv/
+.venv/
+users.db
+.env
+.DS_Store
